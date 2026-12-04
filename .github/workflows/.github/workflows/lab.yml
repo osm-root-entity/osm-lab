@@ -1,0 +1,28 @@
+name: osm-lab
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: osm-lab
+  cancel-in-progress: false
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: fetch queued jobs (has the key, runs no job code)
+        env:
+          PY_KEY: ${{ secrets.PY_KEY }}
+        run: python3 lab.py fetch
+      - name: run jobs (no key in this step, no network, unprivileged user)
+        run: python3 lab.py run
+      - name: post results (has the key, runs no job code)
+        env:
+          PY_KEY: ${{ secrets.PY_KEY }}
+        run: python3 lab.py post
